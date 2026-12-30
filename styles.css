@@ -45,6 +45,15 @@ a.underline-link {
   text-decoration: underline;
 }
 
+a.playground-link {
+  color: var(--terminal-green);
+  text-underline-offset: 0.2em;
+}
+
+a.playground-link:hover {
+  text-shadow: 0 0 12px var(--terminal-green);
+}
+
 a:hover,
 button:hover {
   color: var(--terminal-green);
