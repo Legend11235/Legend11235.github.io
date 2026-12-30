@@ -386,6 +386,103 @@ button:hover {
   margin-top: auto;
 }
 
+/* Tensor compiler playground */
+.playground {
+  border: 1px solid #1f1f1f;
+  padding: 1.25rem;
+}
+
+.playground-title {
+  margin: 0;
+}
+
+.playground > .playground-note:first-child {
+  margin-top: 0;
+}
+
+.playground-note {
+  margin: 0.5rem 0 1rem;
+  color: #bfbfbf;
+  font-size: 0.85rem;
+}
+
+.playground button {
+  background: transparent;
+  color: #e6e6e6;
+  border: 1px solid #3a3a3a;
+  padding: 0.35rem 0.7rem;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.playground button:hover,
+.playground button[aria-selected="true"] {
+  border-color: var(--terminal-green);
+  color: var(--terminal-green);
+}
+
+.playground-examples,
+.playground-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.playground-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.playground-form .label {
+  grid-column: 1 / -1;
+}
+
+.playground-form textarea {
+  min-width: 0;
+  background: #111;
+  color: #e6e6e6;
+  border: 1px solid #3a3a3a;
+  padding: 0.6rem;
+  font: inherit;
+  resize: vertical;
+}
+
+.playground .playground-form button {
+  border-color: var(--terminal-green);
+  color: var(--terminal-green);
+  padding: 0 1.2rem;
+}
+
+.playground-status {
+  margin: 0 0 1rem;
+  color: var(--terminal-green);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.playground-status.is-error {
+  color: #ff8a8a;
+}
+
+.playground-output {
+  margin: 0.5rem 0 0;
+  padding: 1rem;
+  min-height: 15rem;
+  max-height: 26rem;
+  overflow: auto;
+  background: #111;
+  border: 1px solid #1f1f1f;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.playground-output .op {
+  color: var(--terminal-green);
+}
+
 .blog-list {
   list-style: none;
   padding: 0;
@@ -508,6 +605,12 @@ button:hover {
   .nav {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  /* 16px stops iOS zooming in when the field is focused */
+  .playground-form textarea {
+    font-size: 16px;
+    min-height: 6.5rem;
   }
 
   .log-entry header {

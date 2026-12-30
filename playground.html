@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tensor Compiler Playground | Sohum Guha</title>
+  <link rel="stylesheet" href="styles.css?v=9">
+  <script src="tc-compiler.js?v=1" defer></script>
+  <script src="playground.js?v=1" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav">
+      <div class="brand" aria-label="Portfolio label">
+        <span class="prompt">&gt;</span> Sohum Guha<span class="caret" aria-hidden="true"></span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="index.html#projects">Back to portfolio</a></li>
+        <li><a href="https://github.com/Legend11235/tensor_compiler" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="content">
+    <section class="section">
+      <h1 class="section-heading playground-title"><span class="prompt">&gt;</span> tensor compiler playground</h1>
+      <div class="divider" aria-hidden="true"></div>
+      <noscript><p>The playground needs JavaScript to run.</p></noscript>
+      <div id="playground" class="playground" hidden>
+        <p class="playground-note">Runs in your browser: a JavaScript port of the C++ frontend, from source to <code>tc</code> dialect MLIR.</p>
+        <div class="playground-examples" role="group" aria-label="Example programs"></div>
+        <form class="playground-form">
+          <label class="label" for="playground-source">expression:</label>
+          <textarea id="playground-source" rows="2" maxlength="500" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="playground-help"></textarea>
+          <button type="submit">Run</button>
+        </form>
+        <p id="playground-help" class="playground-note">Functions: matmul(a, b), add(a, b), relu(a), transpose(a, [1, 0]), reshape(a, [2, 3]). Enter runs, Shift+Enter adds a line.</p>
+        <p class="playground-status" role="status"></p>
+        <div class="playground-tabs" role="tablist" aria-label="Compiler stages">
+          <button type="button" role="tab" id="tab-tokens" aria-controls="playground-output" data-stage="tokens">tokens</button>
+          <button type="button" role="tab" id="tab-ast" aria-controls="playground-output" data-stage="ast">ast</button>
+          <button type="button" role="tab" id="tab-mlir" aria-controls="playground-output" data-stage="mlir">mlir</button>
+        </div>
+        <pre id="playground-output" class="playground-output" role="tabpanel" tabindex="0"></pre>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
