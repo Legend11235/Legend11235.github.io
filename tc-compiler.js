@@ -11,9 +11,12 @@
   const INT64_MAX = 9223372036854775807n;
 
   class CompileError extends Error {
-    constructor(stage, message) {
+    // [start, end) is the source range the UI underlines
+    constructor(stage, message, start, end) {
       super(message);
       this.stage = stage;
+      this.start = start;
+      this.end = end;
     }
   }
 
@@ -45,8 +48,9 @@
     };
 
     const scanWhile = (kind, pattern) => {
-      const token = { kind, lexeme: '', line, col };
+      const token = { kind, lexeme: '', line, col, start: pos };
       while (pos < source.length && pattern.test(source[pos])) token.lexeme += advance();
+      token.end = pos;
       tokens.push(token);
     };
 
@@ -55,7 +59,7 @@
       if (/[ \t\n\v\f\r]/.test(c)) {
         advance();
       } else if (Object.hasOwn(PUNCTUATION, c)) {
-        tokens.push({ kind: PUNCTUATION[c], lexeme: c, line, col });
+        tokens.push({ kind: PUNCTUATION[c], lexeme: c, line, col, start: pos, end: pos + 1 });
         advance();
       } else if (/[A-Za-z_]/.test(c)) {
         scanWhile('IDENT', /[A-Za-z0-9_]/);
@@ -63,11 +67,11 @@
         scanWhile('INT_LIT', /[0-9]/);
       } else {
         const shown = String.fromCodePoint(source.codePointAt(pos));
-        throw new CompileError('lexer', `Unexpected character '${shown}' at line ${line}`);
+        throw new CompileError('lexer', `Unexpected character '${shown}' at line ${line}`, pos, pos + shown.length);
       }
     }
 
-    tokens.push({ kind: 'TOK_EOF', lexeme: '', line, col });
+    tokens.push({ kind: 'TOK_EOF', lexeme: '', line, col, start: pos, end: pos });
     return tokens;
   }
 
@@ -77,8 +81,8 @@
     let pos = 0;
     const peek = () => tokens[pos];
     const check = kind => peek().kind === kind;
-    const fail = message => {
-      throw new CompileError('parser', message);
+    const fail = (message, token = peek()) => {
+      throw new CompileError('parser', message, token.start, token.end);
     };
 
     const expect = (kind, message) => {
@@ -89,8 +93,9 @@
     };
 
     const parseInt64 = () => {
-      const value = BigInt(expect('INT_LIT', 'Expected integer in list').lexeme);
-      if (value > INT64_MAX) fail('stoll: out of range');
+      const token = expect('INT_LIT', 'Expected integer in list');
+      const value = BigInt(token.lexeme);
+      if (value > INT64_MAX) fail('stoll: out of range', token);
       return value;
     };
 
@@ -113,10 +118,10 @@
       const name = nameTok.lexeme;
       const loc = { line: nameTok.line, col: nameTok.col };
 
-      if (!check('LPAREN')) return { op: 'var', name, loc, args: [] };
+      if (!check('LPAREN')) return { op: 'var', name, loc, args: [], start: nameTok.start, end: nameTok.end };
       pos++;
 
-      const node = { op: name, loc, args: [] };
+      const node = { op: name, loc, args: [], start: nameTok.start };
       if (name === 'matmul' || name === 'add') {
         node.args.push(parseExpr());
         expect('COMMA', `Expected ',' between arguments of '${name}'`);
@@ -128,9 +133,9 @@
         expect('COMMA', `Expected ',' before list in '${name}'`);
         node.list = parseIntList();
       } else {
-        fail(`Unknown function '${name}' at line ${nameTok.line}`);
+        fail(`Unknown function '${name}' at line ${nameTok.line}`, nameTok);
       }
-      expect('RPAREN', `Expected ')' to close '${name}'`);
+      node.end = expect('RPAREN', `Expected ')' to close '${name}'`).end;
       return node;
     };
 
@@ -177,11 +182,12 @@
     };
     collect(topLevel);
 
-    const body = [];
+    const body = []; // { text, node }: node is the AST node that produced the line
+    let current = topLevel;
     let nextId = 0;
     const emit = (text, type) => {
       const id = `%${nextId++}`;
-      body.push(`    ${id} = ${text}`);
+      body.push({ text: `    ${id} = ${text}`, node: current });
       return { id, type };
     };
     // MLIR's printer names casts %cast, %cast_0, %cast_1, ... separately from %0, %1, ...
@@ -189,7 +195,7 @@
     const cast = (value, type) => {
       const id = casts === 0 ? '%cast' : `%cast_${casts - 1}`;
       casts++;
-      body.push(`    ${id} = tensor.cast ${value.id} : ${value.type} to ${type}`);
+      body.push({ text: `    ${id} = tensor.cast ${value.id} : ${value.type} to ${type}`, node: current });
       return { id, type };
     };
 
@@ -198,9 +204,10 @@
 
       const fail = message => {
         throw new CompileError('verifier',
-          `loc("<input>":${expr.loc.line}:${expr.loc.col}): error: 'tc.${expr.op}' op ${message}`);
+          `loc("<input>":${expr.loc.line}:${expr.loc.col}): error: 'tc.${expr.op}' op ${message}`, expr.start, expr.end);
       };
       const [a, b] = expr.args.map(gen);
+      current = expr;
 
       switch (expr.op) {
         case 'matmul': {
@@ -224,26 +231,31 @@
     if (result.type !== UNRANKED) result = cast(result, UNRANKED);
 
     const args = [...symbols.values()].map(s => `${s.id}: ${s.type}`).join(', ');
-    return [
-      'module {',
-      `  func.func @main(${args}) -> ${UNRANKED} {`,
-      ...body,
-      `    return ${result.id} : ${UNRANKED}`,
-      '  }',
-      '}'
-    ].join('\n');
+    const line = text => ({ text, node: null });
+    return {
+      inputs: [...symbols.keys()],
+      lines: [
+        line('module {'),
+        line(`  func.func @main(${args}) -> ${UNRANKED} {`),
+        ...body,
+        line(`    return ${result.id} : ${UNRANKED}`),
+        line('  }'),
+        line('}')
+      ]
+    };
   }
 
   // Runs every stage and keeps whatever succeeded before an error.
   function compile(source) {
-    const out = { tokens: null, ast: null, mlir: null, error: null };
+    const out = { tokens: null, ast: null, mlir: null, lines: null, inputs: null, error: null };
     try {
       out.tokens = tokenize(source);
       out.ast = parse(out.tokens);
-      out.mlir = mlirGen(out.ast);
+      Object.assign(out, mlirGen(out.ast));
+      out.mlir = out.lines.map(l => l.text).join('\n');
     } catch (err) {
       if (!(err instanceof CompileError)) throw err;
-      out.error = { stage: err.stage, message: err.message };
+      out.error = { stage: err.stage, message: err.message, start: err.start, end: err.end };
     }
     return out;
   }

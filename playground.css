@@ -1,0 +1,340 @@
+/* Tensor compiler playground. One color per meaning in every stage:
+   green = operation, blue = input, amber = number. */
+.playground-page {
+  --op: var(--terminal-green);
+  --input: #7cc7ff;
+  --number: #ffcf70;
+  --quiet: #9a9a9a;
+  --error: #ff8a8a;
+  background: radial-gradient(ellipse 70rem 32rem at 50% 0, rgba(101, 255, 143, 0.09), transparent) no-repeat #0b0b0b;
+}
+
+.playground-page .site-header {
+  background: rgba(11, 11, 11, 0.92);
+}
+
+.playground-page .nav,
+.playground-page .content {
+  max-width: 1160px;
+}
+
+.playground-page .section {
+  border-bottom: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.lead {
+  margin: 0 0 1.75rem;
+  max-width: 46rem;
+}
+
+.is-op { color: var(--op); }
+.is-input { color: var(--input); }
+.is-number { color: var(--number); }
+.is-quiet { color: var(--quiet); }
+
+/* Examples */
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+.examples .label {
+  margin: 0;
+}
+
+.examples button {
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid #555;
+  background: none;
+  color: #c4c4c4;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.examples button:hover,
+.examples button[aria-pressed="true"] {
+  border-color: var(--op);
+  color: var(--op);
+}
+
+/* Editor: the textarea sits on top of a colored copy of its text */
+.editor {
+  display: flex;
+  border: 1px solid rgba(101, 255, 143, 0.4);
+  background: #101010;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.editor:focus-within {
+  border-color: var(--op);
+  box-shadow: 0 0 28px var(--terminal-green-soft);
+}
+
+.editor-field {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.editor-colors,
+.editor textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  margin: 0;
+  padding: 1.1rem 1.2rem;
+  border: 0;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.editor textarea {
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--op);
+  outline: none;
+}
+
+.editor textarea::selection {
+  background: rgba(101, 255, 143, 0.28);
+}
+
+.editor-colors .is-linked {
+  background: rgba(101, 255, 143, 0.2);
+}
+
+.editor-colors .is-error {
+  text-decoration: underline wavy var(--error);
+  text-underline-offset: 0.3em;
+}
+
+.editor button {
+  padding: 0 1.6rem;
+  border: 0;
+  border-left: 1px solid rgba(101, 255, 143, 0.4);
+  background: none;
+  color: var(--op);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor button:hover {
+  background: var(--terminal-green-soft);
+}
+
+.functions {
+  margin: 0.6rem 0 0;
+  color: var(--quiet);
+  font-size: 0.8rem;
+}
+
+/* Says what the highlighted piece does; the fixed height stops the page jumping */
+.inspector {
+  min-height: 3.2rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.inspector.is-error {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+/* Stages */
+.stages {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+}
+
+.stage {
+  min-width: 0;
+  border: 1px solid #333;
+  background: rgba(16, 16, 16, 0.85);
+  transition: opacity 0.2s ease;
+}
+
+.stage-tokens {
+  grid-column: 1 / -1;
+}
+
+.stage.is-blocked {
+  opacity: 0.55;
+}
+
+.stage h2 {
+  margin: 0;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid #262626;
+  font-size: 0.95rem;
+}
+
+.stage h2 span {
+  color: var(--op);
+}
+
+.stage h2 small {
+  margin-left: 0.4rem;
+  color: var(--quiet);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.stage-body {
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.stage-tokens .stage-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.token {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #333;
+  text-align: center;
+  line-height: 1.35;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.token small {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.65rem;
+}
+
+.token.is-linked {
+  border-color: var(--op);
+  background: rgba(101, 255, 143, 0.14);
+}
+
+.stage-ast svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.stage-ast path {
+  fill: none;
+  stroke: #4a4a4a;
+}
+
+.stage-ast rect {
+  fill: #0b0b0b;
+  stroke: currentColor;
+  stroke-opacity: 0.55;
+  transition: fill 0.12s ease;
+}
+
+.stage-ast text {
+  fill: currentColor;
+  font: 14px "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.stage-ast g {
+  cursor: pointer;
+  outline: none;
+}
+
+.stage-ast g.is-linked rect,
+.stage-ast g:focus-visible rect {
+  fill: #17351f;
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+.stage-mlir .stage-body {
+  font-size: 0.82rem;
+  line-height: 1.75;
+}
+
+/* Long lines wrap with a hanging indent instead of being cut off */
+.mlir-line {
+  padding-left: calc(var(--indent) * 1ch + 4ch);
+  text-indent: -4ch;
+  border-left: 2px solid transparent;
+  overflow-wrap: anywhere;
+  transition: background 0.12s ease;
+}
+
+.mlir-line.is-linked {
+  border-color: var(--op);
+  background: rgba(101, 255, 143, 0.12);
+}
+
+.mlir-line span.is-linked {
+  background: rgba(124, 199, 255, 0.25);
+}
+
+/* Run plays the stages in order. Items are visible by default, so reduced motion just skips this. */
+.is-playing .step {
+  animation: step-in 0.3s ease-out backwards;
+  animation-delay: calc(var(--at) * 1ms);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.stage.is-blocked .stage-body {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 800px) {
+  /* The explanation stays on screen while scrolling through the stages */
+  .playground-page .site-header {
+    position: static;
+  }
+
+  .inspector {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 0.6rem 0;
+    background: #0b0b0b;
+    font-size: 0.9rem;
+  }
+
+  .stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editor-colors,
+  .editor textarea {
+    padding: 0.9rem;
+    font-size: 1rem;
+  }
+
+  .editor button {
+    padding: 0 1.1rem;
+  }
+
+  .stage h2 small {
+    display: block;
+    margin: 0;
+  }
+}

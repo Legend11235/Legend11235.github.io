@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sohum Guha Portfolio</title>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=14">
   <script src="main.js?v=3" defer></script>
 </head>
 <body>
@@ -38,7 +38,7 @@
         <ul>
           <li><span class="label">location:</span> Toronto, Canada</li>
           <li><span class="label">interests:</span> machine learning, compilers, soccer, piano</li>
-          <li><span class="label">currently:</span> creating a compiler from scratch</li>
+          <li><span class="label">currently:</span> creating a <a class="underline-link" href="playground.html" target="_blank" rel="noopener noreferrer">compiler</a> from scratch</li>
         </ul>
       </div>
     </section>
@@ -49,7 +49,7 @@
       <div class="experience-list">
         <article class="log-entry">
           <header>
-            <h3>Data and AI Engineer Intern</h3>
+            <h3>Data and AI Engineer Intern @ IBM</h3>
             <span class="meta">May 2026 — Aug 2026</span>
           </header>
           <ul>
@@ -89,14 +89,22 @@
       <div class="divider" aria-hidden="true"></div>
       <div class="project-group">
         <div class="section-heading project-subheading"><span class="prompt">&gt;&gt;</span> systems &amp; compilers</div>
-        <div class="project-grid">
-          <article class="card">
+        <div class="project-grid project-grid-systems">
+          <article class="card card-featured">
             <header class="card-header">
               <h3>Tensor Expression Compiler</h3>
               <span class="tag">In Development</span>
             </header>
             <p>Building an MLIR-based C++ compiler for a custom tensor expression language, with a hand-written lexer, recursive-descent parser, and custom MLIR dialect with verifiers.<br><br><span class="prompt">Next up:</span> operator fusion, loop tiling, LLVM IR codegen, and a multithreaded batched runtime.</p>
-            <p class="links">Links: <a class="underline-link" href="https://github.com/Legend11235/tensor_compiler" target="_blank" rel="noopener noreferrer" aria-label="Tensor Expression Compiler GitHub repository">[GitHub]</a> <a class="underline-link" href="playground.html" target="_blank" rel="noopener noreferrer" aria-label="Try the Tensor Expression Compiler in your browser">[Try me]</a></p>
+            <p class="links">Links: <a class="underline-link" href="https://github.com/Legend11235/tensor_compiler" target="_blank" rel="noopener noreferrer" aria-label="Tensor Expression Compiler GitHub repository">[GitHub]</a> <a class="underline-link" href="playground.html" target="_blank" rel="noopener noreferrer" aria-label="Try the Tensor Expression Compiler in your browser">[Try&nbsp;me]</a></p>
+          </article>
+          <article class="card">
+            <header class="card-header">
+              <h3>Eclipse OMR</h3>
+              <span class="tag">Open Source</span>
+            </header>
+            <p>Contributed an AArch64 codegen optimization to the C++ runtime toolkit underlying Eclipse OpenJ9, replacing the linear scan in switch-statement lowering with binary search (O(n) → O(log n)).</p>
+            <p class="links">Links: <a class="underline-link" href="https://github.com/eclipse-omr/omr/pull/8305" target="_blank" rel="noopener noreferrer" aria-label="Merged Eclipse OMR pull request 8305 on GitHub">[Merged PR]</a></p>
           </article>
           <article class="card">
             <h3>Mini-C Compiler</h3>
@@ -107,7 +115,7 @@
       </div>
       <div class="project-group">
         <div class="section-heading project-subheading"><span class="prompt">&gt;&gt;</span> machine learning</div>
-        <div class="project-grid">
+        <div class="project-grid project-grid-ml">
           <article class="card">
             <h3>FPL Optimizer</h3>
             <p>Machine learning–powered optimizer for Fantasy Premier League. Trained on 200k+ scraped match logs with extensive feature engineering and XGBoost modeling (spike-aware for high-variance players).</p>

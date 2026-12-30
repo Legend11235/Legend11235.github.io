@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tensor Compiler Playground | Sohum Guha</title>
-  <link rel="stylesheet" href="styles.css?v=9">
-  <script src="tc-compiler.js?v=1" defer></script>
-  <script src="playground.js?v=1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="playground.css?v=1">
+  <script src="tc-compiler.js?v=2" defer></script>
+  <script src="playground.js?v=2" defer></script>
 </head>
-<body>
+<body class="playground-page">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -25,25 +26,39 @@
 
   <main id="main" class="content">
     <section class="section">
-      <h1 class="section-heading playground-title"><span class="prompt">&gt;</span> tensor compiler playground</h1>
+      <h1 class="section-heading"><span class="prompt">&gt;</span> tensor compiler playground</h1>
       <div class="divider" aria-hidden="true"></div>
       <noscript><p>The playground needs JavaScript to run.</p></noscript>
-      <div id="playground" class="playground" hidden>
-        <p class="playground-note">Runs in your browser: a JavaScript port of the C++ frontend, from source to <code>tc</code> dialect MLIR.</p>
-        <div class="playground-examples" role="group" aria-label="Example programs"></div>
-        <form class="playground-form">
-          <label class="label" for="playground-source">expression:</label>
-          <textarea id="playground-source" rows="2" maxlength="500" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="playground-help"></textarea>
+      <div id="playground" hidden>
+        <p class="lead">Type a tensor expression and watch my compiler turn it into MLIR, the representation many machine learning compilers are built on.</p>
+
+        <div class="examples" role="group" aria-label="Example expressions"><span class="label">try:</span></div>
+        <form class="editor">
+          <label class="visually-hidden" for="source">Tensor expression</label>
+          <div class="editor-field">
+            <pre class="editor-colors" aria-hidden="true"></pre>
+            <textarea id="source" rows="1" maxlength="500" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="functions"></textarea>
+          </div>
           <button type="submit">Run</button>
         </form>
-        <p id="playground-help" class="playground-note">Functions: matmul(a, b), add(a, b), relu(a), transpose(a, [1, 0]), reshape(a, [2, 3]). Enter runs, Shift+Enter adds a line.</p>
-        <p class="playground-status" role="status"></p>
-        <div class="playground-tabs" role="tablist" aria-label="Compiler stages">
-          <button type="button" role="tab" id="tab-tokens" aria-controls="playground-output" data-stage="tokens">tokens</button>
-          <button type="button" role="tab" id="tab-ast" aria-controls="playground-output" data-stage="ast">ast</button>
-          <button type="button" role="tab" id="tab-mlir" aria-controls="playground-output" data-stage="mlir">mlir</button>
+        <p id="functions" class="functions">matmul(a, b) &nbsp; add(a, b) &nbsp; relu(a) &nbsp; transpose(a, [1, 0]) &nbsp; reshape(a, [2, 3])</p>
+        <p class="inspector" role="status"></p>
+
+        <div class="stages">
+          <section class="stage stage-tokens" aria-labelledby="stage-1">
+            <h2 id="stage-1"><span>1</span> lexer <small>splits the text into tokens</small></h2>
+            <div class="stage-body"></div>
+          </section>
+          <section class="stage stage-ast" aria-labelledby="stage-2">
+            <h2 id="stage-2"><span>2</span> parser <small>works out the structure</small></h2>
+            <div class="stage-body"></div>
+          </section>
+          <section class="stage stage-mlir" aria-labelledby="stage-3">
+            <h2 id="stage-3"><span>3</span> mlirgen <small>writes and verifies the MLIR</small></h2>
+            <div class="stage-body"></div>
+          </section>
         </div>
-        <pre id="playground-output" class="playground-output" role="tabpanel" tabindex="0"></pre>
+        <p class="functions">Runs entirely in your browser, as a JavaScript port of the C++ frontend.</p>
       </div>
     </section>
   </main>
